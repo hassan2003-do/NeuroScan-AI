@@ -15,7 +15,14 @@ st.set_page_config(
 BASE_DIR = Path(__file__).resolve().parent
 
 # ==========================================
-# MEDICAL BLUE THEME
+# IMAGE URL
+# ==========================================
+BRAIN_IMAGE = (
+    "https://cloudfront-ap-southeast-2.images.arcpublishing.com/nzme/QYGMIIUMQ23PHC2N33NB4CWCYI.jpg"
+)
+
+# ==========================================
+# DARK PREMIUM THEME
 # ==========================================
 st.markdown("""
 <style>
@@ -26,84 +33,97 @@ html, body, [class*="css"] {
 }
 
 .stApp {
-    background-color: #F4F8FC;
-    color: #18324B;
+    background: #07111F;
+    color: #EAF4FF;
+}
+
+[data-testid="stHeader"] {
+    background: rgba(7,17,31,0.95);
 }
 
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #102E50 0%, #174B70 100%);
+    background: linear-gradient(180deg, #0B1B30, #102B46);
+    border-right: 1px solid #193B59;
 }
 
 [data-testid="stSidebar"] * {
-    color: white !important;
+    color: #EAF4FF !important;
 }
 
 .sidebar-title {
     font-size: 25px;
     font-weight: 800;
-    color: white;
+    color: #45D5F5;
     text-align: center;
     padding: 15px 0 5px 0;
 }
 
 .sidebar-subtitle {
     text-align: center;
-    color: #B8D9EC;
-    font-size: 12px;
+    color: #91AEC5;
+    font-size: 11px;
     margin-bottom: 25px;
+    letter-spacing: 1px;
 }
 
 .main-title {
-    font-size: 36px;
+    font-size: 38px;
     font-weight: 800;
-    color: #123B5D;
+    color: #F1F7FF;
     margin-bottom: 5px;
 }
 
 .main-subtitle {
-    color: #62819A;
+    color: #91AEC5;
     font-size: 16px;
 }
 
 .hero {
-    background: linear-gradient(120deg, #123B5D, #087EAA);
-    padding: 35px;
+    background: linear-gradient(120deg, #102B46, #07516A);
+    padding: 30px;
+    border: 1px solid #17617A;
     border-radius: 18px;
     color: white;
     margin: 20px 0;
 }
 
 .hero h2 {
-    color: white;
-    font-size: 30px;
+    color: #FFFFFF;
+    font-size: 28px;
 }
 
 .hero p {
-    color: #D9EFF9;
-    font-size: 16px;
+    color: #C5E7F4;
+    font-size: 15px;
+    line-height: 1.7;
 }
 
 .metric-card {
-    background: white;
+    background: #102238;
     padding: 22px;
     border-radius: 15px;
-    border: 1px solid #DCEAF3;
-    box-shadow: 0 4px 15px rgba(25, 75, 110, 0.06);
+    border: 1px solid #1C405B;
+    min-height: 150px;
 }
 
 .metric-label {
-    color: #66839A;
-    font-size: 14px;
+    color: #91AEC5;
+    font-size: 13px;
 }
 
 .metric-value {
-    color: #087EAA;
-    font-size: 25px;
+    color: #45D5F5;
+    font-size: 22px;
     font-weight: 800;
 }
 
+.metric-card p {
+    color: #C1D3E1;
+    font-size: 14px;
+}
+
 div.stButton > button {
-    background: #087EAA;
+    background: #08A6C9;
     color: white;
     border: none;
     border-radius: 9px;
@@ -112,16 +132,25 @@ div.stButton > button {
 }
 
 div.stButton > button:hover {
-    background: #075B80;
+    background: #087D9C;
     color: white;
 }
 
 h1, h2, h3 {
-    color: #123B5D;
+    color: #EAF4FF;
+}
+
+p, label {
+    color: #C1D3E1;
 }
 
 hr {
-    border-color: #DCEAF3;
+    border-color: #1C405B;
+}
+
+[data-testid="stImage"] img {
+    border-radius: 16px;
+    border: 1px solid #24516D;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -142,6 +171,8 @@ with st.sidebar:
 
     st.divider()
 
+    st.caption("AI-POWERED MEDICAL IMAGE ANALYSIS")
+
 # ==========================================
 # HOME PAGE
 # ==========================================
@@ -157,16 +188,35 @@ def home():
         unsafe_allow_html=True
     )
 
-    st.markdown("""
-    <div class="hero">
-        <h2>Advanced Brain MRI Analysis</h2>
-        <p>
-        An AI-powered platform designed for brain tumor
-        classification and segmentation using deep learning.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("")
 
+    # HERO SECTION
+    col1, col2 = st.columns([1.2, 1])
+
+    with col1:
+        st.markdown("""
+        <div class="hero">
+            <h2>Advanced Brain MRI Analysis</h2>
+            <p>
+            An AI-powered platform designed for brain tumor
+            classification and segmentation using deep learning.
+            </p>
+            <p>
+            Explore intelligent medical image analysis
+            through CNN and U-Net architectures.
+            </p>
+            <h4>✦ Powered by Deep Learning</h4>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with col2:
+        st.image(
+            BRAIN_IMAGE,
+            use_container_width=True,
+            caption="3D Medical Brain Anatomy"
+        )
+
+    # PLATFORM MODULES
     st.subheader("Platform Overview")
 
     col1, col2, col3 = st.columns(3)
@@ -174,8 +224,8 @@ def home():
     with col1:
         st.markdown("""
         <div class="metric-card">
-            <div class="metric-label">Module 01</div>
-            <div class="metric-value">Classification</div>
+            <div class="metric-label">MODULE 01</div>
+            <div class="metric-value">🔬 Classification</div>
             <p>Brain tumor recognition from MRI images.</p>
         </div>
         """, unsafe_allow_html=True)
@@ -183,8 +233,8 @@ def home():
     with col2:
         st.markdown("""
         <div class="metric-card">
-            <div class="metric-label">Module 02</div>
-            <div class="metric-value">Segmentation</div>
+            <div class="metric-label">MODULE 02</div>
+            <div class="metric-value">🎯 Segmentation</div>
             <p>Detection and visualization of tumor regions.</p>
         </div>
         """, unsafe_allow_html=True)
@@ -192,8 +242,8 @@ def home():
     with col3:
         st.markdown("""
         <div class="metric-card">
-            <div class="metric-label">Module 03</div>
-            <div class="metric-value">Performance</div>
+            <div class="metric-label">MODULE 03</div>
+            <div class="metric-value">📊 Performance</div>
             <p>Evaluation of deep learning models.</p>
         </div>
         """, unsafe_allow_html=True)
@@ -202,14 +252,14 @@ def home():
 
     st.subheader("Deep Learning Technology")
 
-    st.write(
-        "NeuroScan AI integrates Convolutional Neural Networks "
-        "(CNN) and U-Net architecture for medical image analysis."
-    )
+    st.markdown("""
+    NeuroScan AI integrates Convolutional Neural Networks
+    (CNN) and U-Net architecture for medical image analysis.
+    """)
 
     st.info(
-        "This platform is intended for research and educational "
-        "purposes only. It does not replace professional medical diagnosis."
+        "Research and educational use only. "
+        "This platform does not replace professional medical diagnosis."
     )
 
 # ==========================================
@@ -259,4 +309,3 @@ pg = st.navigation({
 })
 
 pg.run()
-
