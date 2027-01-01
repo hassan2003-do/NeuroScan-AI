@@ -1,13 +1,12 @@
 
 import streamlit as st
 import torch
-import torch.nn.functional as F
 import segmentation_models_pytorch as smp
 import numpy as np
 import cv2
 
 from PIL import Image
-from pathlib import Path
+from huggingface_hub import hf_hub_download
 from albumentations.pytorch import ToTensorV2
 import albumentations as A
 
@@ -31,15 +30,13 @@ st.write(
 IMG_SIZE = 256
 THRESHOLD = 0.5
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-MODEL_PATH = BASE_DIR / "models" / "unet.pt"
+REPO_ID = "hassan2003-do/NeuroScan-Models"
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 # =========================
 # IMAGE TRANSFORMATION
-# Same preprocessing as training
 # =========================
 
 transform = A.Compose([
@@ -62,29 +59,38 @@ transform = A.Compose([
 
 
 # =========================
-# LOAD U-NET MODEL
+# LOAD MODEL FROM HUGGING FACE
 # =========================
 
 @st.cache_resource
 def load_model():
 
-    if not MODEL_PATH.exists():
-        raise FileNotFoundError(
-            f"Model not found: {MODEL_PATH}"
-        )
+    model_path = hf_hub_download(
+        repo_id=REPO_ID,
+        filename="unet.pt"
+    )
 
     model = smp.Unet(
         encoder_name="resnet34",
         encoder_weights=None,
+        in_channels=3,
         classes=1
     )
 
     state_dict = torch.load(
-        MODEL_PATH,
-        map_location=DEVICE
+        model_path,
+        map_location="cpu",
+        weights_only=True
     )
 
+    if isinstance(state_dict, dict):
+        for key in ["model_state_dict", "state_dict"]:
+            if key in state_dict:
+                state_dict = state_dict[key]
+                break
+
     model.load_state_dict(state_dict)
+
     model.to(DEVICE)
     model.eval()
 
@@ -168,11 +174,11 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
 
-    image = Image.open(uploaded_file).convert("RGB")
-
     try:
 
-        with st.spinner("Loading U-Net model..."):
+        image = Image.open(uploaded_file).convert("RGB")
+
+        with st.spinner("Loading U-Net model from Hugging Face..."):
             model = load_model()
 
         with st.spinner("Analyzing MRI image..."):
@@ -188,11 +194,7 @@ if uploaded_file is not None:
             cv2.COLOR_GRAY2RGB
         )
 
-        overlay[mask] = (
-            255,
-            0,
-            0
-        )
+        overlay[mask] = (255, 0, 0)
 
         result = cv2.addWeighted(
             cv2.cvtColor(original, cv2.COLOR_GRAY2RGB),
