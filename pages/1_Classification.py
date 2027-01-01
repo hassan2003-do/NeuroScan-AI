@@ -1,4 +1,3 @@
-
 import streamlit as st
 import torch
 import torch.nn as nn
@@ -9,13 +8,15 @@ import cv2
 from PIL import Image
 from huggingface_hub import hf_hub_download
 
-
 # =====================================
 # CONFIGURATION
 # =====================================
 
-st.title("🔬 Brain MRI Classification")
-st.markdown("### Custom CNN — 4 Classes")
+st.set_page_config(
+    page_title="MRI Classification | NeuroScan AI",
+    page_icon="🔬",
+    layout="wide"
+)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -32,6 +33,144 @@ CLASSES = [
     "no_tumor"
 ]
 
+MRI_IMAGE = (
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/"
+    "7/72/Mri_Brain_Flair_Axial_%286%29.jpg/"
+    "500px-Mri_Brain_Flair_Axial_%286%29.jpg"
+)
+
+# =====================================
+# DARK PREMIUM STYLE
+# =====================================
+
+st.markdown("""
+<style>
+.stApp {
+    background: #07111F;
+    color: #EAF4FF;
+}
+
+h1, h2, h3 {
+    color: #EAF4FF !important;
+}
+
+p, label {
+    color: #B9CBDD;
+}
+
+.page-subtitle {
+    color: #91AEC5;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+.classification-hero {
+    background: linear-gradient(120deg, #102B46, #073B55);
+    border: 1px solid #17617A;
+    border-radius: 18px;
+    padding: 25px;
+    margin: 15px 0 25px 0;
+}
+
+.classification-hero h2 {
+    color: #45D5F5 !important;
+}
+
+.classification-hero p {
+    color: #C5E7F4;
+    line-height: 1.7;
+}
+
+.result-card {
+    background: #102238;
+    border: 1px solid #17617A;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 10px 0;
+}
+
+.result-label {
+    color: #91AEC5;
+    font-size: 13px;
+}
+
+.result-value {
+    color: #45D5F5;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+[data-testid="stFileUploader"] {
+    background: #102238;
+    border: 1px dashed #2586A6;
+    border-radius: 15px;
+    padding: 15px;
+}
+
+[data-testid="stImage"] img {
+    border-radius: 14px;
+    border: 1px solid #24516D;
+}
+
+div.stButton > button {
+    background: #08A6C9;
+    color: white;
+    border-radius: 9px;
+    border: none;
+}
+
+div.stProgress > div > div > div {
+    background-color: #08BBD9;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# =====================================
+# PAGE HEADER
+# =====================================
+
+st.markdown("# 🔬 MRI Classification")
+
+st.markdown(
+    '<div class="page-subtitle">'
+    'AI-powered Brain Tumor Recognition | Custom CNN | 4 Classes'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+# =====================================
+# HERO SECTION
+# =====================================
+
+hero_col1, hero_col2 = st.columns([1.2, 1])
+
+with hero_col1:
+    st.markdown("""
+    <div class="classification-hero">
+        <h2>Brain MRI Intelligence</h2>
+        <p>
+        Analyze brain MRI images using our custom
+        Convolutional Neural Network.
+        </p>
+        <p>
+        The model predicts one of four categories:
+        Glioma, Meningioma, Pituitary Tumor or No Tumor.
+        </p>
+        <h4 style="color:#45D5F5;">
+            ✦ Deep Learning Analysis
+        </h4>
+    </div>
+    """, unsafe_allow_html=True)
+
+with hero_col2:
+    st.image(
+        MRI_IMAGE,
+        caption="Brain MRI — Illustrative Image",
+        use_container_width=True
+    )
+
+st.divider()
 
 # =====================================
 # CNN ARCHITECTURE
@@ -176,11 +315,13 @@ def predict(image, model):
 
 
 # =====================================
-# USER INTERFACE
+# UPLOAD MRI
 # =====================================
 
+st.markdown("## Upload MRI Image")
+
 st.markdown(
-    "Upload a brain MRI image to classify it into one of four categories."
+    "Choose a brain MRI image to start the classification process."
 )
 
 uploaded_file = st.file_uploader(
@@ -194,12 +335,14 @@ if uploaded_file is not None:
 
         image = Image.open(uploaded_file).convert("RGB")
 
-        col1, col2 = st.columns(2)
+        st.markdown("### Uploaded Image")
+
+        col1, col2 = st.columns([1, 1])
 
         with col1:
             st.image(
                 image,
-                caption="Uploaded MRI",
+                caption="Your MRI Image",
                 use_container_width=True
             )
 
@@ -214,15 +357,30 @@ if uploaded_file is not None:
             )
 
         st.divider()
-        st.subheader("Classification Result")
 
-        st.success(
-            f"Predicted class: {predicted_class.replace('_', ' ').title()}"
-        )
+        st.markdown("## Classification Results")
 
-        st.metric("Prediction Confidence", f"{confidence:.2f}%")
+        result_col1, result_col2 = st.columns(2)
 
-        st.subheader("Class Probabilities")
+        with result_col1:
+            st.markdown(f"""
+            <div class="result-card">
+                <div class="result-label">PREDICTED CLASS</div>
+                <div class="result-value">
+                    {predicted_class.replace('_', ' ').title()}
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        with result_col2:
+            st.markdown(f"""
+            <div class="result-card">
+                <div class="result-label">PREDICTION CONFIDENCE</div>
+                <div class="result-value">{confidence:.2f}%</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("### Class Probabilities")
 
         for class_name, probability in zip(CLASSES, probabilities):
 
@@ -232,14 +390,29 @@ if uploaded_file is not None:
             st.progress(float(probability))
             st.caption(f"{percentage:.2f}%")
 
-        st.caption(
-            "Research model only. This result is not a medical diagnosis."
+        st.info(
+            "Research and educational use only. "
+            "This prediction is not a medical diagnosis."
         )
 
     except Exception as e:
         st.error(f"Classification error: {e}")
 
 else:
-    st.info("Please upload an MRI image to start classification.")
 
+    st.info("Upload an MRI image to start classification.")
 
+    st.caption(
+        "Supported formats: PNG, JPG and JPEG."
+    )
+
+# =====================================
+# FOOTER
+# =====================================
+
+st.divider()
+
+st.caption(
+    "NeuroScan AI | Brain MRI Intelligence Platform | "
+    "Powered by Custom CNN and Deep Learning"
+)
